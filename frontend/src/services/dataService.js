@@ -14,6 +14,7 @@ const initialProducts = [
     minThreshold: 3,
     recentSalesCount: 4,
     inquiryCount: 3,
+    image: '/images/kundan-gold-necklace.jpg',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
   },
@@ -294,7 +295,8 @@ const STORAGE_KEYS = {
   PRODUCTS: 'ratanflow_products_v2',
   PARTNERS: 'ratanflow_partners_v2',
   INQUIRIES: 'ratanflow_inquiries_v2',
-  SALES: 'ratanflow_sales_v2'
+  SALES: 'ratanflow_sales_v2',
+  MARKET_PRICES: 'ratanflow_market_prices_v1'
 };
 
 function getLocal(key, defaultVal) {
@@ -601,6 +603,63 @@ export const dataService = {
         { name: 'Earrings', value: 36 }
       ],
       data: initialSales
+    };
+  },
+
+  // PRECIOUS METALS MARKET REFERENCE (Metals.Dev via backend/serverless proxy)
+  async getMarketPrices(forceRefresh = false) {
+    try {
+      const res = await axios.get('/api/market-prices', {
+        params: forceRefresh ? { refresh: '1' } : {},
+        timeout: 8000
+      });
+      const d = res.data;
+      if (
+        d &&
+        d.success &&
+        typeof d.gold === 'number' &&
+        Number.isFinite(d.gold) &&
+        d.gold > 0 &&
+        typeof d.silver === 'number' &&
+        Number.isFinite(d.silver) &&
+        d.silver > 0
+      ) {
+        const normalized = {
+          success: true,
+          gold: d.gold,
+          silver: d.silver,
+          timestamp: d.timestamp || new Date().toISOString(),
+          source: d.source || 'Metals.Dev',
+          cached: Boolean(d.cached),
+          stale: Boolean(d.stale)
+        };
+        if (!normalized.stale) {
+          setLocal(STORAGE_KEYS.MARKET_PRICES, normalized);
+        }
+        return normalized;
+      }
+    } catch (err) {
+      // Fall through to cached check or unavailable state
+    }
+
+    const lastAvailable = getLocal(STORAGE_KEYS.MARKET_PRICES, null);
+    if (
+      lastAvailable &&
+      typeof lastAvailable.gold === 'number' &&
+      Number.isFinite(lastAvailable.gold) &&
+      typeof lastAvailable.silver === 'number' &&
+      Number.isFinite(lastAvailable.silver)
+    ) {
+      return {
+        ...lastAvailable,
+        cached: true,
+        stale: true
+      };
+    }
+
+    return {
+      success: false,
+      message: 'Market prices temporarily unavailable'
     };
   }
 };

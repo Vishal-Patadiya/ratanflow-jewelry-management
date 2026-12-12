@@ -2,6 +2,7 @@ import React from 'react';
 import SalesCharts from '../components/SalesCharts';
 import InventoryTable from '../components/InventoryTable';
 import PartnerToggle from '../components/PartnerToggle';
+import MarketPricesCard from '../components/MarketPricesCard';
 import {
   IndianRupee,
   ShoppingBag,
@@ -141,7 +142,10 @@ export default function AdminDashboard({
         })}
       </div>
 
-      {/* 2. TAB DEPENDENT RENDERING */}
+      {/* 2. PRECIOUS METALS MARKET REFERENCE */}
+      {activeTab === 'dashboard' && <MarketPricesCard />}
+
+      {/* 3. TAB DEPENDENT RENDERING */}
       {(activeTab === 'dashboard' || activeTab === 'sales') && (
         <>
           {/* Visual Sales & Category Charts */}

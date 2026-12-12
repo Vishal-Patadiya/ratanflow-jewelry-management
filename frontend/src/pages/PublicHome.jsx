@@ -48,10 +48,16 @@ export default function PublicHome({ products = [], partners = [], onNavigateToL
   const metalPills = ['All', 'Gold 22K', 'Platinum 950', 'Rose Gold', 'Silver 925'];
 
   const filteredProducts = products.filter(p => {
+    if (!p) return false;
+    const name = (p.name || '').toLowerCase();
+    const category = (p.category || '').toLowerCase();
+    const metalType = (p.metalType || '').toLowerCase();
+    const query = (search || '').toLowerCase();
+
     const matchesSearch =
-      p.name.toLowerCase().includes(search.toLowerCase()) ||
-      p.category.toLowerCase().includes(search.toLowerCase()) ||
-      p.metalType.toLowerCase().includes(search.toLowerCase());
+      name.includes(query) ||
+      category.includes(query) ||
+      metalType.includes(query);
 
     const matchesMetal = selectedMetal === 'All' || p.metalType === selectedMetal;
     return matchesSearch && matchesMetal;
@@ -204,7 +210,9 @@ export default function PublicHome({ products = [], partners = [], onNavigateToL
 
         {/* Product Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {filteredProducts.map((prod) => (
+          {filteredProducts.map((prod) => {
+            const productImage = prod.image || (prod.sku === 'RF-NCK-101' ? '/images/kundan-gold-necklace.jpg' : null);
+            return (
             <div
               key={prod._id}
               className="card-glass rounded-2xl border border-charcoal-800 p-5 flex flex-col justify-between card-glass-hover group relative overflow-hidden"
@@ -226,6 +234,17 @@ export default function PublicHome({ products = [], partners = [], onNavigateToL
                     </span>
                   )}
                 </div>
+
+                {productImage && (
+                  <div className="mb-3 rounded-xl overflow-hidden bg-charcoal-950 border border-charcoal-800/80 aspect-[4/3]">
+                    <img
+                      src={productImage}
+                      alt={prod.name}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+                )}
 
                 {/* Name */}
                 <h3 className="font-serif font-bold text-slate-100 text-base group-hover:text-gold-300 transition line-clamp-2">
@@ -267,7 +286,8 @@ export default function PublicHome({ products = [], partners = [], onNavigateToL
                 </button>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 

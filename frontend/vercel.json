@@ -2,6 +2,10 @@
   "version": 2,
   "rewrites": [
     {
+      "source": "/api/market-prices",
+      "destination": "/api/market-prices"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api"
     },
