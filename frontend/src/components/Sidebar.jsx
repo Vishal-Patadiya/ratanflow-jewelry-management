@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   LayoutDashboard,
   Package,
@@ -8,6 +8,7 @@ import {
   X,
   FileSpreadsheet
 } from 'lucide-react';
+import { dataService } from '../services/dataService';
 
 // Viva Note: Responsive Admin Sidebar.
 // Renders static panel on >= 1024px (desktop) and animated off-canvas drawer on < 1024px.
@@ -19,6 +20,34 @@ export default function Sidebar({
   isOpen,
   onClose
 }) {
+  const [spotRates, setSpotRates] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    const loadSpot = async () => {
+      const res = await dataService.getMarketPrices(false);
+      if (active && res && res.success) {
+        setSpotRates(res);
+      }
+    };
+    loadSpot();
+    const timer = setInterval(loadSpot, 5 * 60 * 1000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, []);
+
+  const formatINR = (val) => {
+    if (typeof val !== 'number' || !Number.isFinite(val)) return '—';
+    return new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(val);
+  };
+
   const navItems = [
     {
       id: 'dashboard',
@@ -108,31 +137,43 @@ export default function Sidebar({
           })}
         </div>
 
-        {/* Live MCX Gold Spot Widget */}
+        {/* Live Market Spot Widget */}
         <div className="p-3.5 rounded-xl bg-charcoal-950/80 border border-charcoal-800 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
             <span className="text-slate-400 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-gold-400" />
-              Live Gold Spot (MCX)
+              Live Spot Market
             </span>
-            <span className="text-[10px] text-emerald-400 font-semibold px-1.5 py-0.5 bg-emerald-500/10 rounded border border-emerald-500/20">
-              LIVE
+            <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border ${
+              spotRates
+                ? spotRates.stale
+                  ? 'text-amber-400 bg-amber-500/10 border-amber-500/20'
+                  : 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20'
+                : 'text-slate-400 bg-charcoal-900 border-charcoal-700'
+            }`}>
+              {spotRates ? (spotRates.stale ? 'CACHED' : 'LIVE') : 'SYNC'}
             </span>
           </div>
-          <div className="space-y-1 pt-1 border-t border-charcoal-800/80 text-xs">
-            <div className="flex justify-between">
-              <span className="text-slate-400">22K Gold (10g)</span>
-              <span className="font-semibold text-gold-300">₹ 68,450</span>
+          {spotRates ? (
+            <div className="space-y-1 pt-1 border-t border-charcoal-800/80 text-xs">
+              <div className="flex justify-between">
+                <span className="text-slate-400">Spot Gold (1g)</span>
+                <span className="font-semibold text-gold-400">{formatINR(spotRates.gold)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">Spot Gold (10g)</span>
+                <span className="font-semibold text-gold-300">{formatINR(spotRates.gold * 10)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">Spot Silver (1g)</span>
+                <span className="font-semibold text-slate-200">{formatINR(spotRates.silver)}</span>
+              </div>
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">24K Gold (10g)</span>
-              <span className="font-semibold text-gold-400">₹ 74,680</span>
+          ) : (
+            <div className="pt-1 border-t border-charcoal-800/80 text-[11px] text-slate-400">
+              Market prices temporarily unavailable
             </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">Silver 925 (1kg)</span>
-              <span className="font-semibold text-slate-200">₹ 91,200</span>
-            </div>
-          </div>
+          )}
         </div>
       </div>
 

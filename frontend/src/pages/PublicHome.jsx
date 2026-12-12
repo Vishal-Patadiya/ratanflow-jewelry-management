@@ -44,6 +44,18 @@ export default function PublicHome({ products = [], partners = [], onNavigateToL
     maximumFractionDigits: 0
   }).format(val || 0);
 
+  // Local product images mapped by SKU (works with both MongoDB and localStorage fallback)
+  const SKU_IMAGES = {
+    'RF-NCK-101': '/images/kundan-gold-necklace.jpg',
+    'RF-RNG-202': '/images/solitaire-diamond-ring.jpg',
+    'RF-BNG-303': '/images/temple-gold-bangle.jpg',
+    'RF-EAR-404': '/images/floral-jhumka-earrings.jpg',
+    'RF-BNG-505': '/images/gold-tennis-bracelet.jpg',
+    'RF-CHN-606': '/images/silver-payal-anklet.jpg',
+    'RF-RNG-707': '/images/platinum-band-ring.jpg',
+    'RF-PDT-808': '/images/navratna-pendant-necklace.jpg'
+  };
+
   // Metal filters
   const metalPills = ['All', 'Gold 22K', 'Platinum 950', 'Rose Gold', 'Silver 925'];
 
@@ -211,7 +223,7 @@ export default function PublicHome({ products = [], partners = [], onNavigateToL
         {/* Product Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {filteredProducts.map((prod) => {
-            const productImage = prod.image || (prod.sku === 'RF-NCK-101' ? '/images/kundan-gold-necklace.jpg' : null);
+            const productImage = prod.image || SKU_IMAGES[prod.sku] || null;
             return (
             <div
               key={prod._id}

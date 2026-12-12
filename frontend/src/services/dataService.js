@@ -30,6 +30,7 @@ const initialProducts = [
     minThreshold: 2,
     recentSalesCount: 3,
     inquiryCount: 4,
+    image: '/images/solitaire-diamond-ring.jpg',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
   },
@@ -45,6 +46,7 @@ const initialProducts = [
     minThreshold: 2,
     recentSalesCount: 2,
     inquiryCount: 1,
+    image: '/images/temple-gold-bangle.jpg',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
   },
@@ -60,6 +62,7 @@ const initialProducts = [
     minThreshold: 3,
     recentSalesCount: 0,
     inquiryCount: 1,
+    image: '/images/floral-jhumka-earrings.jpg',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
   },
@@ -75,6 +78,7 @@ const initialProducts = [
     minThreshold: 2,
     recentSalesCount: 2,
     inquiryCount: 2,
+    image: '/images/gold-tennis-bracelet.jpg',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
   },
@@ -90,6 +94,7 @@ const initialProducts = [
     minThreshold: 4,
     recentSalesCount: 5,
     inquiryCount: 2,
+    image: '/images/silver-payal-anklet.jpg',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
   },
@@ -105,6 +110,7 @@ const initialProducts = [
     minThreshold: 3,
     recentSalesCount: 0,
     inquiryCount: 0,
+    image: '/images/platinum-band-ring.jpg',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
   },
@@ -120,6 +126,7 @@ const initialProducts = [
     minThreshold: 3,
     recentSalesCount: 1,
     inquiryCount: 2,
+    image: '/images/navratna-pendant-necklace.jpg',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
   }
