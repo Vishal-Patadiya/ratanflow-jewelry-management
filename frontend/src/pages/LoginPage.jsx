@@ -4,14 +4,14 @@ import { Gem, Lock, User, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react
 // Viva Note: Showroom Authentication Page.
 // Features 1-click demo logins so students don't fuddle with passwords during viva.
 export default function LoginPage({ onLoginSuccess }) {
-  const [username, setUsername] = useState('ratan.verma');
+  const [username, setUsername] = useState('kirit.soni');
   const [password, setPassword] = useState('admin123');
-  const [role, setRole] = useState('Founder & Master Valuer');
+  const [role, setRole] = useState('Master Valuer');
 
   const handleLogin = (e) => {
     e.preventDefault();
     onLoginSuccess({
-      name: username === 'ratan.verma' ? 'Ratan Verma' : username === 'aarav.patel' ? 'Aarav Patel' : 'Showroom Partner',
+      name: username === 'kirit.soni' ? 'Kirit Soni' : username === 'ramesh.soni' ? 'Ramesh Soni' : 'Showroom Partner',
       username,
       role
     });
@@ -114,17 +114,17 @@ export default function LoginPage({ onLoginSuccess }) {
           </p>
           <div className="grid grid-cols-2 gap-2.5">
             <button
-              onClick={() => handleQuickDemo('Ratan Verma', 'Founder & Master Valuer')}
+              onClick={() => handleQuickDemo('Kirit Soni', 'Master Valuer')}
               className="p-2.5 rounded-lg bg-charcoal-900/90 border border-gold-500/20 hover:border-gold-500/60 text-left transition"
             >
-              <p className="text-xs font-semibold text-gold-300">Ratan Verma</p>
+              <p className="text-xs font-semibold text-gold-300">Kirit Soni</p>
               <p className="text-[10px] text-slate-400">Master Valuer</p>
             </button>
             <button
-              onClick={() => handleQuickDemo('Aarav Patel', 'Senior Gemologist')}
+              onClick={() => handleQuickDemo('Ramesh Soni', 'Senior Gemologist')}
               className="p-2.5 rounded-lg bg-charcoal-900/90 border border-gold-500/20 hover:border-gold-500/60 text-left transition"
             >
-              <p className="text-xs font-semibold text-gold-300">Aarav Patel</p>
+              <p className="text-xs font-semibold text-gold-300">Ramesh Soni</p>
               <p className="text-[10px] text-slate-400">Senior Gemologist</p>
             </button>
           </div>

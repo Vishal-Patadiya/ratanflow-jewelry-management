@@ -14,7 +14,7 @@ export default function InquiriesPage({ inquiries, onInquiryCreated, onInquiryUp
     budgetRange: '₹ 3,00,000 - ₹ 5,00,000',
     visitTime: 'Today at 5:00 PM',
     notes: '',
-    assignedPartner: partners?.[0]?.name || 'Ratan Verma'
+    assignedPartner: partners?.[0]?.name || 'Kirit Soni'
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -61,7 +61,7 @@ export default function InquiriesPage({ inquiries, onInquiryCreated, onInquiryUp
           budgetRange: '₹ 3,00,000 - ₹ 5,00,000',
           visitTime: 'Today at 5:00 PM',
           notes: '',
-          assignedPartner: partners?.[0]?.name || 'Ratan Verma'
+          assignedPartner: partners?.[0]?.name || 'Kirit Soni'
         });
       }
     } catch (err) {

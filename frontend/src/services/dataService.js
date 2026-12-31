@@ -136,8 +136,8 @@ const initialProducts = [
 const initialPartners = [
   {
     _id: 'part-001',
-    name: 'Ratan Verma',
-    role: 'Founder & Master Valuer',
+    name: 'Kirit Soni',
+    role: 'Master Valuer',
     isAvailableToday: true,
     shiftHours: '10:00 AM - 08:00 PM',
     counterNumber: 1,
@@ -145,7 +145,7 @@ const initialPartners = [
   },
   {
     _id: 'part-002',
-    name: 'Aarav Patel',
+    name: 'Ramesh Soni',
     role: 'Senior Gemologist (Diamonds)',
     isAvailableToday: true,
     shiftHours: '10:00 AM - 07:30 PM',
@@ -154,16 +154,16 @@ const initialPartners = [
   },
   {
     _id: 'part-003',
-    name: 'Devika Shah',
+    name: 'Deep Soni',
     role: 'Bridal Couture Consultant',
-    isAvailableToday: false,
+    isAvailableToday: true,
     shiftHours: '11:00 AM - 08:30 PM',
     counterNumber: 3,
     contactPhone: '+91 98203 33445'
   },
   {
     _id: 'part-004',
-    name: 'Kavita Soni',
+    name: 'Arpan Soni',
     role: 'Billing & Hallmarking Head',
     isAvailableToday: true,
     shiftHours: '10:00 AM - 08:00 PM',
@@ -182,7 +182,7 @@ const initialInquiries = [
     visitTime: 'Today at 4:30 PM',
     notes: 'Requested GIA certified stones with rose-cut accents.',
     status: 'Pending',
-    assignedPartner: 'Devika Shah',
+    assignedPartner: 'Deep Soni',
     createdAt: new Date().toISOString()
   },
   {
@@ -194,7 +194,7 @@ const initialInquiries = [
     visitTime: 'Today at 6:00 PM',
     notes: 'Checking hallmark certification and weight discrepancy in person.',
     status: 'Stock Prepared',
-    assignedPartner: 'Ratan Verma',
+    assignedPartner: 'Kirit Soni',
     createdAt: new Date().toISOString()
   },
   {
@@ -206,7 +206,7 @@ const initialInquiries = [
     visitTime: 'Tomorrow at 11:30 AM',
     notes: 'Engagement ceremony next week. Needs fast sizing to Ring Size 12.',
     status: 'Pending',
-    assignedPartner: 'Aarav Patel',
+    assignedPartner: 'Ramesh Soni',
     createdAt: new Date().toISOString()
   }
 ];
@@ -221,7 +221,7 @@ const initialSales = [
     metalType: 'Gold 22K',
     amount: 185000,
     paymentMode: 'NEFT / RTGS',
-    billedBy: 'Ratan Verma'
+    billedBy: 'Kirit Soni'
   },
   {
     _id: 'sale-002',
@@ -232,7 +232,7 @@ const initialSales = [
     metalType: 'Platinum 950',
     amount: 98000,
     paymentMode: 'HDFC Card',
-    billedBy: 'Aarav Patel'
+    billedBy: 'Ramesh Soni'
   },
   {
     _id: 'sale-003',
@@ -243,7 +243,7 @@ const initialSales = [
     metalType: 'Gold 22K',
     amount: 72500,
     paymentMode: 'UPI',
-    billedBy: 'Kavita Soni'
+    billedBy: 'Arpan Soni'
   },
   {
     _id: 'sale-004',
@@ -254,7 +254,7 @@ const initialSales = [
     metalType: 'Silver 925',
     amount: 36850,
     paymentMode: 'Cash',
-    billedBy: 'Ratan Verma'
+    billedBy: 'Kirit Soni'
   },
   {
     _id: 'sale-005',
@@ -265,7 +265,7 @@ const initialSales = [
     metalType: 'Gold 22K',
     amount: 36000,
     paymentMode: 'UPI',
-    billedBy: 'Devika Shah'
+    billedBy: 'Deep Soni'
   }
 ];
 
@@ -301,7 +301,7 @@ export function enrichProduct(item) {
 // Local Storage Keys
 const STORAGE_KEYS = {
   PRODUCTS: 'ratanflow_products_v2',
-  PARTNERS: 'ratanflow_partners_v2',
+  PARTNERS: 'ratanflow_partners_v3',
   INQUIRIES: 'ratanflow_inquiries_v2',
   SALES: 'ratanflow_sales_v2',
   MARKET_PRICES: 'ratanflow_market_prices_v1'
