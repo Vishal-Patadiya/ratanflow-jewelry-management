@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { createWhatsAppNotification } from '../utils/whatsappNotification';
 
 // Initial seed data fallback for standalone Vercel deployment or offline demo
 const initialProducts = [
@@ -479,12 +480,28 @@ export const dataService = {
   },
 
   async createInquiry(inquiryData) {
+    const buildLocalWhatsAppUrl = (item) =>
+      createWhatsAppNotification({
+        name: item?.customerName,
+        contact: item?.phone,
+        vesselProject: item?.interestCategory,
+        meetingTime: item?.visitTime,
+        notes: item?.notes
+      }).whatsappUrl;
+
     try {
       const res = await axios.post('/api/inquiries', inquiryData, { timeout: 2500 });
       if (res.data && res.data.success && res.data.data) {
         const current = getLocal(STORAGE_KEYS.INQUIRIES, initialInquiries);
         setLocal(STORAGE_KEYS.INQUIRIES, [res.data.data, ...current]);
-        return { success: true, data: res.data.data };
+        const serverUrl =
+          res.data.whatsappNotification?.whatsappUrl ||
+          res.data.whatsappNotification?.fallbackUrl;
+        return {
+          success: true,
+          data: res.data.data,
+          whatsappUrl: serverUrl || buildLocalWhatsAppUrl(res.data.data)
+        };
       }
     } catch (err) {
       // Fallback
@@ -504,8 +521,9 @@ export const dataService = {
     setLocal(STORAGE_KEYS.INQUIRIES, updated);
 
     // Secondary non-blocking WhatsApp notification via serverless API (Vercel)
+    let whatsappUrl = '';
     try {
-      await axios.post(
+      const notifyRes = await axios.post(
         '/api/rsvp-notify',
         {
           requestId: newInquiry._id,
@@ -517,11 +535,19 @@ export const dataService = {
         },
         { timeout: 5000 }
       );
+      whatsappUrl =
+        notifyRes.data?.notification?.whatsappUrl ||
+        notifyRes.data?.notification?.fallbackUrl ||
+        '';
     } catch (notifyErr) {
       // WhatsApp notification failure must never break the primary RSVP flow
     }
 
-    return { success: true, data: newInquiry };
+    return {
+      success: true,
+      data: newInquiry,
+      whatsappUrl: whatsappUrl || buildLocalWhatsAppUrl(newInquiry)
+    };
   },
 
   async updateInquiryStatus(id, newStatus) {

@@ -13,9 +13,11 @@ import {
   Clock,
   Trash2,
   FileSpreadsheet,
-  AlertTriangle
+  AlertTriangle,
+  MessageCircle
 } from 'lucide-react';
 import { dataService } from '../services/dataService';
+import { createWhatsAppNotification } from '../utils/whatsappNotification';
 
 // Viva Note: Main Admin Dashboard Suite.
 // Contains executive sales cards (₹ 4,28,350 / 56 Orders), visual reports,
@@ -307,6 +309,24 @@ export default function AdminDashboard({
                         </td>
                         <td className="py-3 px-3 text-right">
                           <div className="flex items-center justify-end gap-2">
+                            <a
+                              href={
+                                createWhatsAppNotification({
+                                  name: inq.customerName,
+                                  contact: inq.phone,
+                                  vesselProject: inq.interestCategory,
+                                  meetingTime: inq.visitTime,
+                                  notes: inq.notes
+                                }).whatsappUrl
+                              }
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title="Notify Admin on WhatsApp"
+                              className="px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition"
+                            >
+                              <MessageCircle className="w-3.5 h-3.5" />
+                              <span>WhatsApp</span>
+                            </a>
                             {!isCompleted ? (
                               <button
                                 onClick={() => handleAdvanceInquiry(inq)}

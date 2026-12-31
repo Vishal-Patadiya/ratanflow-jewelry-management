@@ -12,7 +12,8 @@ import {
   CheckCircle,
   ArrowRight,
   MapPin,
-  ChevronRight
+  ChevronRight,
+  MessageCircle
 } from 'lucide-react';
 import { dataService } from '../services/dataService';
 
@@ -23,6 +24,7 @@ export default function PublicHome({ products = [], partners = [], onNavigateToL
   const [selectedMetal, setSelectedMetal] = useState('All');
   const [search, setSearch] = useState('');
   const [inquirySuccess, setInquirySuccess] = useState(false);
+  const [lastWhatsappUrl, setLastWhatsappUrl] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // VIP Visit Form State
@@ -83,6 +85,7 @@ export default function PublicHome({ products = [], partners = [], onNavigateToL
       // Viva Note: Guest submission writes to MongoDB or persistent LocalStorage
       const res = await dataService.createInquiry(formData);
       if (res.success) {
+        setLastWhatsappUrl(res.whatsappUrl || '');
         setInquirySuccess(true);
         if (onInquiryCreated) {
           onInquiryCreated(res.data);
@@ -329,12 +332,28 @@ export default function PublicHome({ products = [], partners = [], onNavigateToL
                 Thank you! Our showroom concierge has received your request and notified the co-owners on duty.
                 Your requested jewelry pieces are now being prepared for inspection.
               </p>
-              <button
-                onClick={() => setInquirySuccess(false)}
-                className="mt-2 px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-500 text-charcoal-950 hover:bg-emerald-400"
-              >
-                Submit Another Request
-              </button>
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                {lastWhatsappUrl && (
+                  <a
+                    href={lastWhatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-500 text-charcoal-950 hover:bg-emerald-400 transition inline-flex items-center gap-1.5"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span>Notify Admin on WhatsApp</span>
+                  </a>
+                )}
+                <button
+                  onClick={() => {
+                    setInquirySuccess(false);
+                    setLastWhatsappUrl('');
+                  }}
+                  className="px-5 py-2 rounded-xl text-xs font-semibold bg-charcoal-800 text-slate-200 border border-charcoal-700 hover:bg-charcoal-700 transition"
+                >
+                  Submit Another Request
+                </button>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleInquirySubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">

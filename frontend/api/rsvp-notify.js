@@ -112,15 +112,17 @@ export async function sendRsvpWhatsAppNotification(payload = {}) {
 
   const adminNumber = resolveAdminWhatsAppNumber(payload);
   const message = formatRsvpWhatsAppMessage(validation.data);
-  const fallbackUrl = `https://wa.me/${adminNumber}?text=${encodeURIComponent(message)}`;
+  const whatsappUrl = `https://wa.me/${adminNumber}?text=${encodeURIComponent(message)}`;
   const apiKey = String(process.env.CALLMEBOT_API_KEY || '').trim();
 
+  // Zero-budget wa.me mode (default when CALLMEBOT_API_KEY is not configured)
   if (!apiKey) {
-    console.warn('[WhatsApp RSVP] CALLMEBOT_API_KEY is not configured. Returning fallback_available.');
     return {
-      status: 'not_configured',
+      status: 'wa_me_ready',
+      provider: 'wa.me',
       fallbackAvailable: true,
-      fallbackUrl
+      whatsappUrl,
+      fallbackUrl: whatsappUrl
     };
   }
 
@@ -147,23 +149,29 @@ export async function sendRsvpWhatsAppNotification(payload = {}) {
     const hasProviderError = !response.ok || /error/i.test(bodyText);
 
     if (hasProviderError) {
-      console.warn(`[WhatsApp RSVP] CallMeBot returned non-success status (${response.status}).`);
+      console.warn(`[WhatsApp RSVP] Optional CallMeBot returned status (${response.status}); using wa.me link.`);
       return {
-        status: 'failed',
+        status: 'wa_me_ready',
+        provider: 'wa.me',
         fallbackAvailable: true,
-        fallbackUrl
+        whatsappUrl,
+        fallbackUrl: whatsappUrl
       };
     }
 
     return {
-      status: 'sent'
+      status: 'sent',
+      provider: 'callmebot',
+      whatsappUrl
     };
   } catch (err) {
-    console.warn('[WhatsApp RSVP] CallMeBot request failed:', err.message);
+    console.warn('[WhatsApp RSVP] Optional CallMeBot request failed; using wa.me link.');
     return {
-      status: 'failed',
+      status: 'wa_me_ready',
+      provider: 'wa.me',
       fallbackAvailable: true,
-      fallbackUrl
+      whatsappUrl,
+      fallbackUrl: whatsappUrl
     };
   } finally {
     clearTimeout(timeout);
@@ -179,7 +187,10 @@ export default async function handler(req, res) {
   const statusCode = result.status === 'failed' && result.message ? 400 : 200;
 
   return res.status(statusCode).json({
-    success: result.status === 'sent' || result.status === 'duplicate_skipped',
+    success:
+      result.status === 'wa_me_ready' ||
+      result.status === 'sent' ||
+      result.status === 'duplicate_skipped',
     notification: result
   });
 }
