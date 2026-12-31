@@ -52,6 +52,36 @@ export function validateRsvpPayload(payload = {}) {
     };
   }
 
+  if (notes.length > 500) {
+    return {
+      valid: false,
+      message: 'Message must be within 500 characters.'
+    };
+  }
+
+  // Enforce stricter server-side validation when submitted from /consultation
+  if (payload.visitDate) {
+    const cleanDigits = phone.replace(/[\s-]/g, '');
+    if (!/^[6-9]\d{9}$/.test(cleanDigits) || /^(\d)\1{9}$/.test(cleanDigits)) {
+      return {
+        valid: false,
+        message: 'Invalid 10-digit Indian mobile number.'
+      };
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(payload.visitDate))) {
+      return {
+        valid: false,
+        message: 'Invalid visit date format.'
+      };
+    }
+    if (!payload.productId || !payload.partnerId) {
+      return {
+        valid: false,
+        message: 'Missing productId or partnerId.'
+      };
+    }
+  }
+
   return {
     valid: true,
     data: {

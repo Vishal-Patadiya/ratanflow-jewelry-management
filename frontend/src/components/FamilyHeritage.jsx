@@ -27,18 +27,18 @@ export function getConsultationUrl() {
       : '';
 
   if (envOrigin) {
-    return `${envOrigin}/#vip-appointment`;
+    return `${envOrigin}/consultation`;
   }
 
   if (typeof window !== 'undefined' && window.location) {
     const { hostname, origin } = window.location;
     const isLocal = hostname === 'localhost' || hostname === '127.0.0.1';
     if (!isLocal && origin) {
-      return `${origin}/#vip-appointment`;
+      return `${origin}/consultation`;
     }
   }
 
-  return `${PRODUCTION_FALLBACK_ORIGIN}/#vip-appointment`;
+  return `${PRODUCTION_FALLBACK_ORIGIN}/consultation`;
 }
 
 function HeritageCard({ name, isRoot = false }) {
@@ -69,7 +69,7 @@ function HeritageCard({ name, isRoot = false }) {
   );
 }
 
-export default function FamilyHeritage() {
+export default function FamilyHeritage({ onOpenConsultation }) {
   const [qrDataUrl, setQrDataUrl] = useState('');
   const consultationUrl = getConsultationUrl();
 
@@ -97,10 +97,9 @@ export default function FamilyHeritage() {
   }, [consultationUrl]);
 
   const handleOpenConsultation = (e) => {
-    e.preventDefault();
-    const target = document.getElementById('vip-appointment');
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth' });
+    if (onOpenConsultation) {
+      e.preventDefault();
+      onOpenConsultation();
     }
   };
 
@@ -206,7 +205,7 @@ export default function FamilyHeritage() {
 
             <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3">
               <a
-                href="#vip-appointment"
+                href="/consultation"
                 onClick={handleOpenConsultation}
                 className="px-6 py-3 rounded-xl font-semibold text-xs sm:text-sm bg-gradient-to-r from-gold-500 to-amber-600 text-charcoal-950 hover:brightness-110 shadow-lg shadow-gold-500/20 transition inline-flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-gold-400 focus:ring-offset-2 focus:ring-offset-charcoal-950"
               >

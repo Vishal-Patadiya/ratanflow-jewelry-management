@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
 import PublicHome from './pages/PublicHome';
+import ConsultationPage from './pages/ConsultationPage';
 import AdminLogin from './pages/AdminLogin';
 import AdminDashboard from './pages/AdminDashboard';
 import EditProductModal from './components/Modals/EditProductModal';
@@ -13,8 +14,12 @@ import { Loader2 } from 'lucide-react';
 // Defaults to Public User View for all visitors.
 // Enforces hardcoded credential check for Admin suite access with session persistence.
 export default function App() {
-  // Access control state: 'public' (default) | 'login' | 'admin'
-  const [currentView, setCurrentView] = useState('public');
+  // Access control state: 'public' (default) | 'consultation' | 'login' | 'admin'
+  const [currentView, setCurrentView] = useState(() =>
+    typeof window !== 'undefined' && window.location.pathname === '/consultation'
+      ? 'consultation'
+      : 'public'
+  );
   const [adminUser, setAdminUser] = useState(null);
 
   // Admin sub-module tab
@@ -49,8 +54,9 @@ export default function App() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
 
-  // Check persisted admin session on initial load
+  // Check persisted admin session on initial load & sync browser back/forward
   useEffect(() => {
+    const isDirectConsultation = window.location.pathname === '/consultation';
     try {
       const savedAuth = localStorage.getItem('ratanflow_admin_auth');
       if (savedAuth) {
@@ -58,7 +64,7 @@ export default function App() {
         if (parsed?.user) {
           setAdminUser(parsed);
           const savedView = sessionStorage.getItem('ratanflow_view');
-          if (savedView === 'admin') {
+          if (savedView === 'admin' && !isDirectConsultation) {
             setCurrentView('admin');
           }
         }
@@ -66,6 +72,16 @@ export default function App() {
     } catch (e) {
       console.warn('Could not parse persisted auth session');
     }
+
+    const handlePopState = () => {
+      if (window.location.pathname === '/consultation') {
+        setCurrentView('consultation');
+      } else {
+        setCurrentView('public');
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   // Fetch all showroom data via hybrid dataService (API with automatic persistent fallback)
@@ -117,6 +133,11 @@ export default function App() {
   const handleNavigate = (view) => {
     setCurrentView(view);
     sessionStorage.setItem('ratanflow_view', view);
+    if (view === 'consultation' && window.location.pathname !== '/consultation') {
+      window.history.pushState({}, '', '/consultation');
+    } else if (view !== 'consultation' && window.location.pathname === '/consultation') {
+      window.history.pushState({}, '', '/');
+    }
     setIsMobileDrawerOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -231,6 +252,17 @@ export default function App() {
               products={products}
               partners={partners}
               onNavigateToLogin={() => handleNavigate('login')}
+              onNavigateToConsultation={() => handleNavigate('consultation')}
+              onInquiryCreated={handleInquiryCreated}
+            />
+          )}
+
+          {/* VIEW 1B: DEDICATED QR CONSULTATION FORM */}
+          {currentView === 'consultation' && (
+            <ConsultationPage
+              products={products}
+              partners={partners}
+              onBackToPublic={() => handleNavigate('public')}
               onInquiryCreated={handleInquiryCreated}
             />
           )}

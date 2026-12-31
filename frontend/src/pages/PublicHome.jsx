@@ -21,7 +21,13 @@ import { dataService } from '../services/dataService';
 // Viva Note: Public Customer Portal (Default Landing Page).
 // Open to all guests without authentication; allows browsing collection,
 // reading live counter presence, and dispatching VIP appointment requests.
-export default function PublicHome({ products = [], partners = [], onNavigateToLogin, onInquiryCreated }) {
+export default function PublicHome({
+  products = [],
+  partners = [],
+  onNavigateToLogin,
+  onNavigateToConsultation,
+  onInquiryCreated
+}) {
   const [selectedMetal, setSelectedMetal] = useState('All');
   const [search, setSearch] = useState('');
   const [inquirySuccess, setInquirySuccess] = useState(false);
@@ -309,7 +315,7 @@ export default function PublicHome({ products = [], partners = [], onNavigateToL
       </section>
 
       {/* 4. FAMILY HERITAGE & CONSULTATION QR CODE */}
-      <FamilyHeritage />
+      <FamilyHeritage onOpenConsultation={onNavigateToConsultation} />
 
       {/* 5. VIP VISIT & INQUIRY BOOKING FORM (FEATURE 4 PUBLIC INTEGRATION) */}
       <section id="vip-appointment" className="bg-charcoal-900 border-y border-charcoal-800 py-16 px-4 sm:px-6 lg:px-8">
