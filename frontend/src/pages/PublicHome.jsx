@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import PartnerBanner from '../components/PartnerBanner';
+import FamilyHeritage from '../components/FamilyHeritage';
 import {
   Gem,
   Sparkles,
@@ -307,7 +308,10 @@ export default function PublicHome({ products = [], partners = [], onNavigateToL
         </div>
       </section>
 
-      {/* 4. VIP VISIT & INQUIRY BOOKING FORM (FEATURE 4 PUBLIC INTEGRATION) */}
+      {/* 4. FAMILY HERITAGE & CONSULTATION QR CODE */}
+      <FamilyHeritage />
+
+      {/* 5. VIP VISIT & INQUIRY BOOKING FORM (FEATURE 4 PUBLIC INTEGRATION) */}
       <section id="vip-appointment" className="bg-charcoal-900 border-y border-charcoal-800 py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto card-glass p-6 sm:p-10 rounded-3xl border border-gold-500/30 shadow-2xl relative">
           <div className="text-center max-w-xl mx-auto mb-8">
