@@ -1,22 +1,15 @@
 import React, { useState } from 'react';
 import PartnerBanner from '../components/PartnerBanner';
 import FamilyHeritage from '../components/FamilyHeritage';
+import ConsultationForm from '../components/ConsultationForm';
 import {
   Gem,
   Sparkles,
-  Calendar,
   Clock,
-  Phone,
   ShieldCheck,
   Search,
-  Filter,
-  CheckCircle,
-  ArrowRight,
-  MapPin,
-  ChevronRight,
-  MessageCircle
+  ChevronRight
 } from 'lucide-react';
-import { dataService } from '../services/dataService';
 
 // Viva Note: Public Customer Portal (Default Landing Page).
 // Open to all guests without authentication; allows browsing collection,
@@ -30,19 +23,7 @@ export default function PublicHome({
 }) {
   const [selectedMetal, setSelectedMetal] = useState('All');
   const [search, setSearch] = useState('');
-  const [inquirySuccess, setInquirySuccess] = useState(false);
-  const [lastWhatsappUrl, setLastWhatsappUrl] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // VIP Visit Form State
-  const [formData, setFormData] = useState({
-    customerName: '',
-    phone: '',
-    interestCategory: 'Bridal Diamond Choker Set',
-    budgetRange: '₹ 2,00,000 - ₹ 5,00,000',
-    visitTime: 'Today, 4:30 PM',
-    notes: ''
-  });
+  const [selectedConsultationProductId, setSelectedConsultationProductId] = useState('');
 
   const availablePartners = partners.filter(p => p.isAvailableToday);
 
@@ -84,42 +65,8 @@ export default function PublicHome({
     return matchesSearch && matchesMetal;
   });
 
-  const handleInquirySubmit = async (e) => {
-    e.preventDefault();
-    if (isSubmitting) return;
-    setIsSubmitting(true);
-    try {
-      // Viva Note: Guest submission writes to MongoDB or persistent LocalStorage
-      const res = await dataService.createInquiry(formData);
-      if (res.success) {
-        setLastWhatsappUrl(res.whatsappUrl || '');
-        setInquirySuccess(true);
-        if (onInquiryCreated) {
-          onInquiryCreated(res.data);
-        }
-        setFormData({
-          customerName: '',
-          phone: '',
-          interestCategory: 'Bridal Diamond Choker Set',
-          budgetRange: '₹ 2,00,000 - ₹ 5,00,000',
-          visitTime: 'Today, 4:30 PM',
-          notes: ''
-        });
-      }
-    } catch (err) {
-      console.error('Error submitting VIP inquiry:', err);
-      alert('Failed to register inquiry. Please try again.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-
   const handleSelectProductForVisit = (prod) => {
-    setFormData(prev => ({
-      ...prev,
-      interestCategory: `${prod.name} (${prod.metalType})`
-    }));
+    setSelectedConsultationProductId(prod._id || prod.sku);
     const visitElement = document.getElementById('vip-appointment');
     if (visitElement) {
       visitElement.scrollIntoView({ behavior: 'smooth' });
@@ -332,112 +279,12 @@ export default function PublicHome({
             </p>
           </div>
 
-          {inquirySuccess ? (
-            <div className="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-3">
-              <CheckCircle className="w-10 h-10 text-emerald-400 mx-auto" />
-              <h3 className="text-lg font-bold text-slate-100 font-serif">
-                Appointment Registered Successfully
-              </h3>
-              <p className="text-xs text-slate-300 max-w-md mx-auto">
-                Thank you! Our showroom concierge has received your request and notified the co-owners on duty.
-                Your requested jewelry pieces are now being prepared for inspection.
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                {lastWhatsappUrl && (
-                  <a
-                    href={lastWhatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-500 text-charcoal-950 hover:bg-emerald-400 transition inline-flex items-center gap-1.5"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    <span>Notify Admin on WhatsApp</span>
-                  </a>
-                )}
-                <button
-                  onClick={() => {
-                    setInquirySuccess(false);
-                    setLastWhatsappUrl('');
-                  }}
-                  className="px-5 py-2 rounded-xl text-xs font-semibold bg-charcoal-800 text-slate-200 border border-charcoal-700 hover:bg-charcoal-700 transition"
-                >
-                  Submit Another Request
-                </button>
-              </div>
-            </div>
-          ) : (
-            <form onSubmit={handleInquirySubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Your Full Name</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Radhika Merchant"
-                  value={formData.customerName}
-                  onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
-                  className="w-full bg-charcoal-900 border border-charcoal-700 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-gold-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Contact Phone</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="+91 98XXX XXXXX"
-                  value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="w-full bg-charcoal-900 border border-charcoal-700 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-gold-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Jewelry Interest / Piece</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Royal Kundan Polki Choker"
-                  value={formData.interestCategory}
-                  onChange={(e) => setFormData({ ...formData, interestCategory: e.target.value })}
-                  className="w-full bg-charcoal-900 border border-charcoal-700 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-gold-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Preferred Date & Visit Time</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Today at 4:30 PM"
-                  value={formData.visitTime}
-                  onChange={(e) => setFormData({ ...formData, visitTime: e.target.value })}
-                  className="w-full bg-charcoal-900 border border-charcoal-700 rounded-xl px-3.5 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-gold-500"
-                />
-              </div>
-
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-slate-300 mb-1">Special Preferences / Custom Sizing Notes</label>
-                <textarea
-                  rows="2"
-                  placeholder="Looking for GIA certified stones, ring size 14, or bridal set matching..."
-                  value={formData.notes}
-                  onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                  className="w-full bg-charcoal-900 border border-charcoal-700 rounded-xl px-3.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-gold-500"
-                />
-              </div>
-
-              <div className="sm:col-span-2 flex justify-end pt-2">
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full sm:w-auto px-8 py-3 rounded-xl font-semibold text-xs bg-gradient-to-r from-gold-500 to-amber-600 text-charcoal-950 hover:brightness-110 shadow-lg shadow-gold-500/20 transition flex items-center justify-center gap-2"
-                >
-                  <span>{isSubmitting ? 'Registering Appointment...' : 'Confirm VIP Reservation'}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
-            </form>
-          )}
+          <ConsultationForm
+            products={products}
+            partners={partners}
+            initialProductId={selectedConsultationProductId}
+            onInquiryCreated={onInquiryCreated}
+          />
         </div>
       </section>
 
