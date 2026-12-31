@@ -23,6 +23,7 @@ const partnerRoutes = require('./routes/partnerRoutes');
 const inquiryRoutes = require('./routes/inquiryRoutes');
 const saleRoutes    = require('./routes/saleRoutes');
 const marketRoutes  = require('./routes/marketRoutes');
+const { sendRsvpWhatsAppNotification } = require('./utils/whatsappNotify');
 
 // Fallback seed data consumed by the in-memory bootstrap path
 const { sampleProducts, samplePartners, sampleInquiries, sampleSales } = require('./seedData');
@@ -63,6 +64,15 @@ app.use('/api/partners',      partnerRoutes);
 app.use('/api/inquiries',     inquiryRoutes);
 app.use('/api/sales',         saleRoutes);
 app.use('/api/market-prices', marketRoutes);
+
+app.post('/api/rsvp-notify', async (req, res) => {
+  const result = await sendRsvpWhatsAppNotification(req.body || {});
+  const statusCode = result.status === 'failed' && result.message ? 400 : 200;
+  return res.status(statusCode).json({
+    success: result.status === 'sent' || result.status === 'duplicate_skipped',
+    notification: result
+  });
+});
 
 // Health-check endpoint — returns server and database connection status.
 // Used by uptime monitors and load balancers to verify service liveness.

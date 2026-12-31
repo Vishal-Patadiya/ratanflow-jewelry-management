@@ -502,6 +502,25 @@ export const dataService = {
 
     const updated = [newInquiry, ...current];
     setLocal(STORAGE_KEYS.INQUIRIES, updated);
+
+    // Secondary non-blocking WhatsApp notification via serverless API (Vercel)
+    try {
+      await axios.post(
+        '/api/rsvp-notify',
+        {
+          requestId: newInquiry._id,
+          customerName: newInquiry.customerName,
+          phone: newInquiry.phone,
+          interestCategory: newInquiry.interestCategory,
+          visitTime: newInquiry.visitTime,
+          notes: newInquiry.notes
+        },
+        { timeout: 5000 }
+      );
+    } catch (notifyErr) {
+      // WhatsApp notification failure must never break the primary RSVP flow
+    }
+
     return { success: true, data: newInquiry };
   },
 

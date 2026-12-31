@@ -77,6 +77,7 @@ export default function PublicHome({ products = [], partners = [], onNavigateToL
 
   const handleInquirySubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setIsSubmitting(true);
     try {
       // Viva Note: Guest submission writes to MongoDB or persistent LocalStorage

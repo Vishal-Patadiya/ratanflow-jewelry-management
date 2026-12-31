@@ -6,6 +6,10 @@
       "destination": "/api/market-prices"
     },
     {
+      "source": "/api/rsvp-notify",
+      "destination": "/api/rsvp-notify"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api"
     },
